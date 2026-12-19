@@ -1,0 +1,10 @@
+'use strict';
+const {server}=require('./server');
+const {policy}=require('./access');
+const {RELAY_ORIGIN,RELAY_USERS,RELAY_DB,PORT}=process.env;
+if(!RELAY_DB || !require('node:path').isAbsolute(RELAY_DB)) throw new Error('Set absolute persistent database path');
+const access=policy(RELAY_ORIGIN,RELAY_USERS);
+const app=server(RELAY_DB,access);
+app.listen(Number(PORT||8080),()=>console.log('Shared depot listening'));
+process.on('SIGTERM',()=>app.close());
+process.on('SIGINT',()=>app.close());

@@ -29,3 +29,7 @@ The priority queue suggests an order. A human chooses every allocation. Aliases 
 ## Checks
 
 Run node --test and node browser-check.js. Set BROWSER_BIN to a Chrome or Edge executable if needed. The browser check uses an isolated temporary copy and in-memory database. See EVIDENCE.md.
+
+## Shared server
+
+See [DEPLOY.md](DEPLOY.md) for the separate authenticated service. It requires a persistent volume and HTTPS proxy. The public offline board has no server connection.
