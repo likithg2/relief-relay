@@ -1,0 +1,11 @@
+*.db*
+.env
+*.class
+.gradle/
+build/
+local.properties
+.idea/
+node_modules/
+*.log
+*.apk
+*.jks
