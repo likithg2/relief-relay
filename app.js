@@ -28,7 +28,7 @@ function action(card,label,type,target,max) {
 }
 function render() {
   for(const id of ['inventory','queue','loads','log']) el(id).replaceChildren();
-  if(!f.item.length) for(const item of state.items) f.item.add(new Option(item,item));
+  if(!f.namedItem('item').length) for(const item of state.items) f.namedItem('item').add(new Option(item,item));
   for(const [item,qty] of Object.entries(state.inventory)) add(add(el('inventory'),'aside',item),'b',qty);
   if(!state.needs.length) add(el('queue'),'p','Record a request to begin.');
   for(const n of state.needs) {
@@ -85,7 +85,7 @@ f.type.onchange=()=>{
 form.onsubmit=e=>{
   e.preventDefault();
   request({type:f.type.value,site:f.site.disabled?'':f.site.value.trim(),
-    item:f.item.value,priority:Number(f.priority.value),qty:Number(f.qty.value)});
+    item:f.namedItem('item').value,priority:Number(f.priority.value),qty:Number(f.qty.value)});
 };
 el('refresh').onclick=()=>request();
 el('download').onclick=()=>{
