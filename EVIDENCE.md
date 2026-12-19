@@ -15,3 +15,7 @@ README.md covers use and limits. Use the tagged source ZIP and Node 24. The data
 
 ## Automate
 GitHub Actions runs the Node suite, syntax check and browser drill on pushes and pull requests.
+ 
+## Patch review
+
+SonarCloud flagged asynchronous event handling and a dynamic origin string. Commit 4e915cf awaits form and button updates and compares the incoming origin with the fixed loopback address and the active server port. All five Node tests passed again.

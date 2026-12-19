@@ -4,7 +4,7 @@ A single-depot training simulator for supply reservations, dispatch and receipt 
 
 ## Start
 
-[Download the release](https://github.com/likithg2/relief-relay/archive/refs/tags/v0.1.0.zip) and extract. In that directory run **node server.js** using Node 24. Open http://127.0.0.1:4187 on the same computer. No packages required. A SQLite experimental warning is expected. Stop with Ctrl+C. Restart from the same folder to reopen relay.db.
+[Download the release](https://github.com/likithg2/relief-relay/archive/refs/tags/v0.1.1.zip) and extract. In that directory run **node server.js** using Node 24. Open http://127.0.0.1:4187 on the same computer. No packages required. A SQLite experimental warning is expected. Stop with Ctrl+C. Restart from the same folder to reopen relay.db.
 
 ## Five-minute drill
 
