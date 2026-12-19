@@ -6,6 +6,10 @@ const {spawn}=require('node:child_process');
 const root=fs.mkdtempSync(path.join(os.tmpdir(),'relay-browser-'));
 for(const file of ['server.js','ledger.js','core.js','index.html','style.css','app.js'])
   fs.copyFileSync(path.join(__dirname,file),path.join(root,file));
+if(process.argv.includes('--offline')) {
+  const scripts=['core.js','local-board.js','app.js'].map(name=>fs.readFileSync(path.join(__dirname,name),'utf8'));
+  fs.writeFileSync(path.join(root,'app.js'),scripts.join('\n'));
+}
 fs.appendFileSync(path.join(root,'app.js'),`
 async function settle() {
   while(busy) await new Promise(resolve=>setTimeout(resolve,25));
@@ -31,6 +35,11 @@ async function runScenario() {
   window.confirm=()=>true;
   document.querySelector('#loads button').click();
   await settle();
+  if(typeof localBoard==='function') {
+    const backup=await transaction(rows=>rows);
+    validateTransfer(backup);
+    if(backup.length!==5) throw new Error('Ledger did not persist');
+  }
   if(el('queue').textContent.includes('7 of 10 delivered · 3 unallocated') &&
       state.inventory['Water cases']===0 && state.revision===5)
     await fetch('/passed');
