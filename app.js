@@ -10,6 +10,7 @@ function add(parent,tag,text) {
   return element;
 }
 function action(card,label,type,target,max) {
+  if(state.user && !state.user.allowed.includes(type)) return;
   let input;
   if (max!==undefined) {
     input=add(add(card,'label',type==='receive'?'Actually received':'Reserve units'),'input','');
@@ -28,6 +29,18 @@ function action(card,label,type,target,max) {
 }
 function render() {
   for(const id of ['inventory','queue','loads','log']) el(id).replaceChildren();
+  if(state.user) {
+    el('mode').textContent='SHARED DEPOT / '+state.user.role.toUpperCase();
+    el('actor').value=state.user.id;
+    el('actor').readOnly=true;
+    for(const option of f.type.options) option.disabled=!state.user.allowed.includes(option.value);
+    const first=[...f.type.options].find(option=>!option.disabled);
+    form.hidden=!first;
+    if(first) {
+      f.type.value=first.value;
+      f.type.onchange();
+    }
+  }
   if(!f.namedItem('item').length) for(const item of state.items) f.namedItem('item').add(new Option(item,item));
   for(const [item,qty] of Object.entries(state.inventory)) add(add(el('inventory'),'aside',item),'b',qty);
   if(!state.needs.length) add(el('queue'),'p','Record a request to begin.');

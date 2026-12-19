@@ -3,7 +3,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const {ledger} = require('./ledger');
-function server(file) {
+function server(file,access) {
   const db=ledger(file);
   const files=new Map([['/',['index.html','text/html']],['/app.js',['app.js','text/javascript']],['/style.css',['style.css','text/css']]]);
   const app=http.createServer(async (req,res)=>{
@@ -15,7 +15,16 @@ function server(file) {
       res.writeHead(code,{'Content-Type':'application/json'});
       res.end(JSON.stringify(value));
     }
-    if(req.headers.host!==host) return json(403,'Local access only');
+    if(req.headers.host!==(access?.host||host)) return json(403,'Unexpected host');
+    let user;
+    if(access) {
+      if(req.headers['x-forwarded-proto']!=='https') return json(403,'HTTPS required');
+      user=access.identify(req.headers.authorization);
+      if(!user) {
+        res.setHeader('WWW-Authenticate','Basic realm="Relief Relay"');
+        return json(401,'Operator sign-in required');
+      }
+    }
     try {
       if(req.method==='GET' && files.has(req.url)) {
         const [name,type]=files.get(req.url);
@@ -24,8 +33,8 @@ function server(file) {
         return res.end(contents);
       }
       if(req.url!=='/board') return json(404,'Unknown resource');
-      if(req.method==='GET') return json(200,db.snapshot());
-      if(req.method!=='POST' || req.headers.origin!=='http://127.0.0.1:'+app.address().port ||
+      if(req.method==='GET') return json(200,{...db.snapshot(),user});
+      if(req.method!=='POST' || req.headers.origin!==(access?.origin||'http://127.0.0.1:'+app.address().port) ||
           req.headers['content-type']!=='application/json') return json(403,'Rejected origin or format');
       let body='';
       req.setEncoding('utf8');
@@ -33,7 +42,12 @@ function server(file) {
         body+=chunk;
         if(body.length>4096) return json(413,'Too large');
       }
-      return json(200,db.commit(JSON.parse(body)));
+      const entry=JSON.parse(body);
+      if(user) {
+        if(!user.allowed.includes(entry?.type)) return json(403,'Action outside your role');
+        entry.actor=user.id;
+      }
+      return json(200,{...db.commit(entry),user});
     } catch(err) {
       if(err instanceof RangeError) return json(409,err.message);
       if(err instanceof SyntaxError) return json(400,'Invalid JSON');
