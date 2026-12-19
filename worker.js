@@ -11,3 +11,4 @@ self.addEventListener('fetch',e=>{
   if(assets.includes(file)) e.respondWith(caches.open(key).then(async c=>
     (await c.match(file)) || fetch(e.request)));
 });
+self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
