@@ -54,6 +54,12 @@ function render() {
   }
   for(const h of state.history) add(el('log'),'p','#'+h.id+' · '+h.stamp+' · '+h.actor+' — '+h.description);
 }
+async function remoteBoard(options) {
+  const response=await fetch('/board',options);
+  const data=await response.json();
+  if(!response.ok) throw new Error(data);
+  return data;
+}
 async function request(change) {
   if(busy) return;
   busy=true;
@@ -67,9 +73,7 @@ async function request(change) {
       options.headers={'content-type':'application/json'};
       options.body=JSON.stringify({...JSON.parse(payload),token:pending.token});
     }
-    const response=await fetch('/board',options);
-    const data=await response.json();
-    if(!response.ok) throw new Error(data);
+    const data=typeof localBoard==='function'?await localBoard(options):await remoteBoard(options);
     state=data;
     pending=null;
     render();

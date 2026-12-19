@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Relief Relay · Dispatch</title><link rel="stylesheet" href="/style.css">
-<header><div><small>RELIEF RELAY / TRAINING DEPOT</small><h1>Dispatch board</h1></div><button id="refresh">Refresh board</button></header>
+<title>Relief Relay · Dispatch</title><link rel="stylesheet" href="style.css">
+<header><div><small id="mode">RELIEF RELAY / TRAINING DEPOT</small><h1>Dispatch board</h1></div><button id="refresh">Refresh board</button></header>
 <output id="message" aria-live="polite">Connecting…</output>
 <small>AVAILABLE STOCK · RESERVED LOADS EXCLUDED</small>
 <div id="inventory"></div>
@@ -13,7 +13,9 @@
 <label>Item<select name="item"></select></label>
 <label>Units<input type="number" name="qty" min="1" max="100000" required></label>
 <button>Record entry</button></form>
+<section id="transfer" hidden><h2>Transfer ledger</h2><p>Keep one active dispatcher. Import a trusted backup on another device before switching. Separate histories cannot be merged.</p>
+<button id="archive">Back up ledger</button><label>Import newer ledger<input id="import" type="file" accept=".json"></label></section>
 <section><details><summary>Activity log · UTC</summary><button id="download">Download snapshot</button><div id="log"></div></details></section></div>
 <div><section><h2>Requests</h2><p>Urgent first, then oldest first. Review quantities before reserving.</p><div id="queue"></div></section>
 <section><h2>Load handoffs</h2><p>Record actual receipt. Any shortfall reopens demand.</p><div id="loads"></div></section></div></main>
-<script src="/app.js"></script></html>
+<script src="app.js"></script></html>
