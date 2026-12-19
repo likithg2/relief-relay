@@ -4,7 +4,7 @@ const os=require('node:os');
 const path=require('node:path');
 const {spawn}=require('node:child_process');
 const root=fs.mkdtempSync(path.join(os.tmpdir(),'relay-browser-'));
-for(const file of ['server.js','ledger.js','index.html','style.css','app.js'])
+for(const file of ['server.js','ledger.js','core.js','index.html','style.css','app.js'])
   fs.copyFileSync(path.join(__dirname,file),path.join(root,file));
 fs.appendFileSync(path.join(root,'app.js'),`
 async function settle() {
