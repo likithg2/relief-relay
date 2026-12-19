@@ -20,10 +20,10 @@ function action(card,label,type,target,max) {
     input.required=true;
   }
   const button=add(card,'button',label);
-  button.onclick=()=>{
+  button.onclick=async()=>{
     if (input && !input.reportValidity()) return;
     if (type==='receive' && !confirm('Close this load with '+input.value+' units received?')) return;
-    request({type,target,qty:input?Number(input.value):0});
+    await request({type,target,qty:input?Number(input.value):0});
   };
 }
 function render() {
@@ -82,9 +82,9 @@ async function request(change) {
 f.type.onchange=()=>{
   el('fields').hidden=f.site.disabled=f.type.value==='stock';
 };
-form.onsubmit=e=>{
+form.onsubmit=async e=>{
   e.preventDefault();
-  request({type:f.type.value,site:f.site.disabled?'':f.site.value.trim(),
+  await request({type:f.type.value,site:f.site.disabled?'':f.site.value.trim(),
     item:f.namedItem('item').value,priority:Number(f.priority.value),qty:Number(f.qty.value)});
 };
 el('refresh').onclick=()=>request();
@@ -96,4 +96,4 @@ el('download').onclick=()=>{
   link.click();
   setTimeout(()=>URL.revokeObjectURL(link.href),5000);
 };
-request();
+request().catch(error=>show(error.message));

@@ -25,7 +25,7 @@ function server(file) {
       }
       if(req.url!=='/board') return json(404,'Unknown resource');
       if(req.method==='GET') return json(200,db.snapshot());
-      if(req.method!=='POST' || req.headers.origin!=='http://'+host ||
+      if(req.method!=='POST' || req.headers.origin!=='http://127.0.0.1:'+app.address().port ||
           req.headers['content-type']!=='application/json') return json(403,'Rejected origin or format');
       let body='';
       req.setEncoding('utf8');
